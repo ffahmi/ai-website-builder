@@ -3,26 +3,29 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { headers } from "next/headers";
 
-import { getPages } from "@/lib/wordpress";
+import {
+  getPages,
+  getWebsiteSections,
+} from "@/lib/wordpress";
+
 import { getTenantByDomain } from "@/lib/tenant";
+import SectionRenderer from "@/components/sections/SectionRenderer";
 
 async function TenantContent() {
   await connection();
 
-  // Get the visitor's hostname
   const headersList = await headers();
   const host = headersList.get("host") ?? "";
 
-  // Resolve tenant based on domain
-  const tenant = getTenantByDomain(host);
+  const tenant = await getTenantByDomain(host);
 
-  // Handle unknown domains
   if (!tenant) {
     return (
       <main className="p-12">
         <h1 className="text-2xl font-bold">
           Website Not Found
         </h1>
+
         <p className="mt-2 text-gray-500">
           No tenant configured for domain: {host}
         </p>
@@ -30,64 +33,68 @@ async function TenantContent() {
     );
   }
 
-  // Fetch WordPress content
-  const pages = await getPages();
+  const pages = await getPages(tenant.databaseId);
+
+  const pagesWithSections = await Promise.all(
+    pages.map(async (page) => {
+      const sections = await getWebsiteSections(page.id);
+
+      return {
+        ...page,
+        sections,
+      };
+    })
+  );
 
   return (
     <main
-      className="mx-auto min-h-screen max-w-5xl px-6 py-12"
+      className="min-h-screen"
       style={{
         backgroundColor: tenant.design.backgroundColor,
         fontFamily: tenant.design.fontFamily,
       }}
     >
-      <header className="mb-10 border-b pb-6">
-        <p className="mb-2 text-sm text-gray-500">
-          Tenant: {tenant.id}
-        </p>
+      <header className="border-b px-6 py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <h1
+            className="text-xl font-bold"
+            style={{ color: tenant.design.primaryColor }}
+          >
+            {tenant.name}
+          </h1>
 
-        <h1
-          className="text-3xl font-bold"
-          style={{ color: tenant.design.primaryColor }}
-        >
-          {tenant.name}
-        </h1>
-
-        <p className="mt-2 text-sm text-gray-500">
-          Domain: {host}
-        </p>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Layout: {tenant.layout}
-        </p>
+          <span className="text-xs text-gray-500">
+            {tenant.layout} layout
+          </span>
+        </div>
       </header>
 
-      <section className="space-y-8">
-        {pages.map((page) => (
-          <article
-            key={page.id}
-            className="border-b pb-8"
-          >
-            <h2
-              className="mb-3 text-2xl font-semibold"
-              style={{ color: tenant.design.primaryColor }}
-            >
-              {page.title.rendered}
-            </h2>
+      {pagesWithSections.map((page) => (
+        <article key={page.id}>
+          {page.sections.length > 0 ? (
+            <div>
+              {page.sections.map((section) => (
+                <SectionRenderer
+                  key={section.id}
+                  section={section}
+                  primaryColor={tenant.design.primaryColor}
+                  backgroundColor={tenant.design.backgroundColor}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-7xl px-6 py-16">
+              <h2 className="text-2xl font-semibold">
+                {page.title.rendered}
+              </h2>
 
-            <p className="mb-4 text-sm text-gray-500">
-              Slug: {page.slug}
-            </p>
-
-            <div
-              className="prose max-w-none"
-              dangerouslySetInnerHTML={{
-                __html: page.content.rendered,
-              }}
-            />
-          </article>
-        ))}
-      </section>
+              <p className="mt-2 text-sm text-gray-400">
+                No sections found for this page.
+              </p>
+            </div>
+          )}
+        </article>
+      ))}
     </main>
   );
 }

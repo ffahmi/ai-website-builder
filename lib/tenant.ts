@@ -1,6 +1,9 @@
 
+import { getWebsites, type WPWebsite } from "@/lib/wordpress";
+
 export type Tenant = {
   id: string;
+  databaseId: number;
   name: string;
   domain: string;
   layout: "expanded" | "compact";
@@ -11,46 +14,54 @@ export type Tenant = {
   };
 };
 
-const tenants: Tenant[] = [
-  {
-    id: "website-a",
-    name: "Website A",
-    domain: "website-a.localhost",
-    layout: "expanded",
-    design: {
-      primaryColor: "#2563EB",
-      backgroundColor: "#FFFFFF",
-      fontFamily: "Inter",
-    },
-  },
-  {
-    id: "website-b",
-    name: "Website B",
-    domain: "website-b.localhost",
-    layout: "compact",
-    design: {
-      primaryColor: "#16A34A",
-      backgroundColor: "#F8FAFC",
-      fontFamily: "Inter",
-    },
-  },
-  {
-    id: "website-c",
-    name: "Website C",
-    domain: "website-c.localhost",
-    layout: "expanded",
-    design: {
-      primaryColor: "#7C3AED",
-      backgroundColor: "#FFFFFF",
-      fontFamily: "Inter",
-    },
-  },
-];
+function mapWebsiteToTenant(website: WPWebsite): Tenant | null {
+  const config = website.websiteConfiguration;
 
-export function getTenantByDomain(host: string): Tenant | null {
-  const hostname = host.split(":")[0].toLowerCase();
+  if (!config?.websiteDomain) {
+    return null;
+  }
 
-  return (
-    tenants.find((tenant) => tenant.domain === hostname) ?? null
-  );
+  const layout = config.layout?.[0]?.toLowerCase();
+
+  return {
+    id: website.slug,
+    databaseId: website.id,
+    name: website.title,
+    domain: config.websiteDomain.toLowerCase().trim(),
+    layout: layout === "compact" ? "compact" : "expanded",
+    design: {
+      primaryColor: config.primaryColor || "#2563EB",
+      backgroundColor: config.backgroundColor || "#FFFFFF",
+      fontFamily: config.fontFamily || "Inter",
+    },
+  };
+}
+
+export async function getTenants(): Promise<Tenant[]> {
+  const websites = await getWebsites();
+
+  return websites
+    .map(mapWebsiteToTenant)
+    .filter((tenant): tenant is Tenant => tenant !== null);
+}
+
+export async function getTenantByDomain(
+  host: string
+): Promise<Tenant | null> {
+  const hostname = host.split(":")[0].toLowerCase().trim();
+
+  const tenants = await getTenants();
+
+  console.log("=== TENANT DEBUG ===");
+  console.log("Incoming host:", host);
+  console.log("Normalized hostname:", hostname);
+  console.log("Available tenant domains:", tenants.map((tenant) => tenant.domain));
+
+  const matchedTenant =
+    tenants.find((tenant) => tenant.domain === hostname) ?? null;
+
+  console.log("Matched tenant:", matchedTenant?.id ?? "NOT FOUND");
+  console.log("====================");
+
+  return matchedTenant;
 }
