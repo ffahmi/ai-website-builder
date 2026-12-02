@@ -1,6 +1,5 @@
 
 import { Suspense } from "react";
-import { connection } from "next/server";
 
 import {
   getPages,
@@ -10,8 +9,14 @@ import {
 import { getTenantByRoute } from "@/lib/tenant";
 import SectionRenderer from "@/components/sections/SectionRenderer";
 
-async function TenantContent({ site }: { site: string }) {
-  await connection();
+type PageProps = {
+  params: Promise<{
+    site: string;
+  }>;
+};
+
+async function SiteContent({ params }: PageProps) {
+  const { site } = await params;
 
   const tenant = await getTenantByRoute(site);
 
@@ -21,8 +26,9 @@ async function TenantContent({ site }: { site: string }) {
         <h1 className="text-2xl font-bold">
           Website Not Found
         </h1>
+
         <p className="mt-2 text-gray-500">
-          No tenant configured for route: {site}
+          No website configured for route: {site}
         </p>
       </main>
     );
@@ -94,13 +100,7 @@ async function TenantContent({ site }: { site: string }) {
   );
 }
 
-export default async function SitePage({
-  params,
-}: {
-  params: Promise<{ site: string }>;
-}) {
-  const { site } = await params;
-
+export default function SitePage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
@@ -109,7 +109,7 @@ export default async function SitePage({
         </p>
       }
     >
-      <TenantContent site={site} />
+      <SiteContent params={params} />
     </Suspense>
   );
 }
