@@ -1,0 +1,105 @@
+export type TenantTheme = {
+  primaryColor: string;
+  backgroundColor: string;
+  fontFamily: string;
+  layout: "expanded" | "compact";
+};
+
+export type PageData = {
+  id: number;
+  date: string;
+  slug: string;
+  status: string;
+  link: string;
+  title: string;
+  content: string;
+};
+
+export type SectionData = {
+  id: number;
+  title: string;
+  slug: string;
+  status: string;
+  content: string;
+  sectionConfiguration: {
+    sectionOrder: number | null;
+    sectionType: string[] | null;
+    sectionOwner: {
+      node: {
+        databaseId: number;
+        title: string;
+        uri: string;
+      } | null;
+    } | null;
+    heroEyebrow: string | null;
+    heroHeading: string | null;
+    heroDescription: string | null;
+    heroImage: {
+      node: {
+        databaseId: number;
+        sourceUrl: string | null;
+        altText: string | null;
+      } | null;
+    } | null;
+    heroPrimaryButtonText: string | null;
+    heroPrimaryButtonUrl: string | null;
+    heroSecondaryButtonText: string | null;
+    heroSecondaryButtonUrl: string | null;
+    heroAlignment: string[] | null;
+    heroVariant: string[] | null;
+  } | null;
+};
+
+export type DraftSectionPreviewData = {
+  id: number;
+  title: string;
+  slug: string | null;
+  status: string;
+  sectionConfiguration: {
+    sectionType: string[] | null;
+    sectionOrder: number | null;
+    heroHeading: string | null;
+    sectionOwner: {
+      node: {
+        databaseId: number;
+        title: string;
+        slug: string;
+      } | null;
+    } | null;
+  } | null;
+};
+
+export type WebsiteData = {
+  id: number;
+  slug: string;
+  title: string;
+  websiteConfiguration: {
+    websiteDomain: string | null;
+    primaryColor: string | null;
+    backgroundColor: string | null;
+    fontFamily: string | null;
+    layout: string[] | null;
+  } | null;
+};
+
+export type WebsiteNavigationItem = {
+  id: number;
+  label: string;
+  url: string;
+  target: string | null;
+  cssClasses: string[];
+  order: number;
+  connectedPage: {
+    databaseId: number;
+    slug: string;
+    websiteId: number | null;
+  } | null;
+  children: WebsiteNavigationItem[];
+};
+
+export type WebsiteNavigation = {
+  id: number;
+  name: string;
+  slug: string;
+  items: WebsiteNavigationItem[];
+};

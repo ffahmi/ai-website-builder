@@ -1,5 +1,6 @@
 
-import { getWebsites, type WPWebsite } from "@/lib/wordpress";
+import { getWebsites } from "@/lib/wordpress";
+import type { TenantTheme, WebsiteData } from "@/lib/types";
 
 export type Tenant = {
   id: string;
@@ -7,14 +8,10 @@ export type Tenant = {
   name: string;
   domain: string;
   layout: "expanded" | "compact";
-  design: {
-    primaryColor: string;
-    backgroundColor: string;
-    fontFamily: string;
-  };
+  design: TenantTheme;
 };
 
-function mapWebsiteToTenant(website: WPWebsite): Tenant | null {
+function mapWebsiteToTenant(website: WebsiteData): Tenant | null {
   const config = website.websiteConfiguration;
 
   if (!config?.websiteDomain) {
@@ -33,6 +30,7 @@ function mapWebsiteToTenant(website: WPWebsite): Tenant | null {
       primaryColor: config.primaryColor || "#2563EB",
       backgroundColor: config.backgroundColor || "#FFFFFF",
       fontFamily: config.fontFamily || "Inter",
+      layout: layout === "compact" ? "compact" : "expanded",
     },
   };
 }
@@ -52,16 +50,8 @@ export async function getTenantByDomain(
 
   const tenants = await getTenants();
 
-  console.log("=== TENANT DEBUG ===");
-  console.log("Incoming host:", host);
-  console.log("Normalized hostname:", hostname);
-  console.log("Available tenant domains:", tenants.map((tenant) => tenant.domain));
-
   const matchedTenant =
     tenants.find((tenant) => tenant.domain === hostname) ?? null;
-
-  console.log("Matched tenant:", matchedTenant?.id ?? "NOT FOUND");
-  console.log("====================");
 
   return matchedTenant;
 }

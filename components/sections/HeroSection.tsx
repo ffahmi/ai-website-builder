@@ -1,126 +1,80 @@
-
 import type { CSSProperties } from "react";
-import type { WPSection } from "@/lib/wordpress";
+import SectionButton from "@/components/ui/SectionButton";
+import SectionImage from "@/components/ui/SectionImage";
+import type { SectionComponentProps } from "@/components/sections/section-types";
 
-type HeroSectionProps = {
-  section: WPSection;
-  primaryColor: string;
-  backgroundColor: string;
-};
+export default function HeroSection({ section, theme, content }: SectionComponentProps) {
+  if (content.type !== "hero") return null;
 
-export default function HeroSection({
-  section,
-  primaryColor,
-}: HeroSectionProps) {
-  const config = section.sectionConfiguration;
-
-  if (!config) return null;
-
-  const eyebrow = config.heroEyebrow ?? "";
-  const heading = config.heroHeading ?? "";
-  const description = config.heroDescription ?? "";
-
-  const image = config.heroImage?.node;
-  const imageUrl = image?.sourceUrl;
-  const imageAlt = image?.altText || heading || "Hero background";
-
-  const primaryText = config.heroPrimaryButtonText ?? "";
-  const primaryUrl = config.heroPrimaryButtonUrl ?? "";
-  const secondaryText = config.heroSecondaryButtonText ?? "";
-  const secondaryUrl = config.heroSecondaryButtonUrl ?? "";
-
-  const alignment = config.heroAlignment?.[0] ?? "left";
-
+  const variant = content.variant ?? "split";
+  const alignment = content.alignment ?? "left";
+  const isCentered = variant === "centered";
   const contentAlignment =
     alignment === "center"
-      ? "mx-auto items-center text-center"
+      ? "items-center text-center"
       : alignment === "right"
-        ? "ml-auto items-end text-right"
-        : "mr-auto items-start text-left";
-
+        ? "items-end text-right"
+        : "items-start text-left";
+  const width = theme.layout === "compact" ? "max-w-5xl" : "max-w-7xl";
+  const sectionSpacing = theme.layout === "compact"
+    ? "px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+    : "px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24";
+  const gridGap = theme.layout === "compact" ? "gap-8 lg:gap-12" : "gap-10 lg:gap-16";
+  const columns =
+    variant === "image_right"
+      ? "md:grid-cols-[1.2fr_0.8fr]"
+      : variant === "image_left"
+        ? "md:grid-cols-[0.8fr_1.2fr]"
+        : "md:grid-cols-2";
   const heroStyle = {
-    "--hero-primary": primaryColor,
-    clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 92%)",
+    backgroundColor: theme.backgroundColor,
+    "--hero-primary": theme.primaryColor,
   } as CSSProperties;
+  const imageOrder = variant === "image_left" ? "order-1" : "order-2";
+  const textOrder = variant === "image_left" ? "order-2" : "order-1";
 
   return (
     <section
       data-section-type="hero"
-      className="relative isolate min-h-[680px] overflow-hidden bg-slate-900 sm:min-h-[720px] lg:min-h-[780px]"
+      data-section-variant={variant}
+      aria-labelledby={content.heading ? `hero-${section.id}-heading` : undefined}
+      className={`relative isolate overflow-hidden ${sectionSpacing}`}
       style={heroStyle}
     >
-      {/* Background image */}
-      {imageUrl && (
-        <div className="absolute inset-0 z-0">
-          <img
-            src={imageUrl}
-            alt={imageAlt}
-            className="h-full w-full object-cover object-center"
-          />
-        </div>
-      )}
-
-      {/* Dark overlay */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-slate-950/70 via-slate-900/40 to-slate-900/15" />
-
-      {/* Bottom overlay */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-
-      {/* Hero content */}
-      <div className="relative z-20 mx-auto flex min-h-[680px] max-w-7xl items-center px-6 pb-24 pt-20 sm:min-h-[720px] sm:px-10 lg:min-h-[780px] lg:px-12">
-        <div className={`flex w-full max-w-3xl flex-col ${contentAlignment}`}>
-          {eyebrow && (
-            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-white/90">
-              {eyebrow}
+      <div
+        className={`mx-auto grid w-full ${width} items-center ${gridGap} ${isCentered || !content.image ? "grid-cols-1" : columns}`}
+      >
+        <div className={`flex flex-col ${contentAlignment} ${textOrder} ${isCentered ? "mx-auto max-w-3xl" : ""}`}>
+          {content.eyebrow && (
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em]" style={{ color: theme.primaryColor }}>
+              {content.eyebrow}
             </p>
           )}
-
-          {heading && (
-            <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {heading}
+          {content.heading && (
+            <h1 id={`hero-${section.id}-heading`} className={`font-bold leading-tight tracking-tight text-slate-950 ${theme.layout === "compact" ? "text-3xl sm:text-4xl lg:text-5xl" : "text-4xl sm:text-5xl lg:text-6xl"}`}>
+              {content.heading}
             </h1>
           )}
-
-          {description && (
-            <p className="mt-5 max-w-2xl text-lg font-semibold leading-snug text-white/95 sm:text-xl lg:text-2xl">
-              {description}
+          {content.description && (
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
+              {content.description}
             </p>
           )}
-
-          {(primaryText || secondaryText) && (
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {primaryText && primaryUrl && (
-                <a
-                  href={primaryUrl}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
-                >
-                  {primaryText}
-                  <span aria-hidden="true">→</span>
-                </a>
-              )}
-
-              {secondaryText && secondaryUrl && (
-                <a
-                  href={secondaryUrl}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white hover:text-slate-900"
-                >
-                  {secondaryText}
-                  <span aria-hidden="true">→</span>
-                </a>
-              )}
+          {(content.primaryAction || content.secondaryAction) && (
+            <div className={`mt-7 flex flex-wrap gap-3 ${alignment === "center" ? "justify-center" : alignment === "right" ? "justify-end" : "justify-start"}`}>
+              {content.primaryAction && <SectionButton action={content.primaryAction} theme={theme} />}
+              {content.secondaryAction && <SectionButton action={content.secondaryAction} theme={theme} appearance="secondary" />}
             </div>
           )}
-
-          {primaryText && primaryUrl && (
-            <a
-              href={primaryUrl}
-              className="mt-8 inline-flex items-center gap-3 border-b border-white/80 pb-2 text-sm font-semibold text-white transition hover:gap-5"
-            >
-              Book a Discovery Consultation
-              <span aria-hidden="true" className="text-xl">→</span>
-            </a>
-          )}
         </div>
+
+        {content.image && (
+          <SectionImage
+            image={content.image}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className={`aspect-[4/3] w-full rounded-3xl bg-slate-100 shadow-xl ${imageOrder} ${isCentered ? "mx-auto max-w-4xl" : ""}`}
+          />
+        )}
       </div>
     </section>
   );

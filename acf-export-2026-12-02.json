@@ -1,0 +1,731 @@
+[
+    {
+        "key": "group_6b0c56beb08b2",
+        "title": "Page Configuration",
+        "fields": [
+            {
+                "key": "field_6b0c56bf8bedb",
+                "label": "Website Owner",
+                "name": "website_owner",
+                "aria-label": "",
+                "type": "post_object",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "post_type": [
+                    "website"
+                ],
+                "post_status": "",
+                "taxonomy": "",
+                "return_format": "object",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "bidirectional": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "websiteOwner",
+                "graphql_capability": "",
+                "graphql_connection_type": "one_to_one",
+                "ui": 1,
+                "bidirectional_target": []
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "page"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "",
+        "show_in_rest": 0,
+        "display_title": "",
+        "enable_acf_abilities": 1,
+        "ai_description": "",
+        "show_in_graphql": 1,
+        "graphql_field_name": "pageConfiguration",
+        "graphql_capability": "",
+        "map_graphql_types_from_location_rules": 0,
+        "graphql_types": ""
+    },
+    {
+        "key": "group_6b0cd521a826e",
+        "title": "Section Configuration",
+        "fields": [
+            {
+                "key": "field_6b0cd52d46ae0",
+                "label": "Section Owner",
+                "name": "section_owner",
+                "aria-label": "",
+                "type": "post_object",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "post_type": [
+                    "page"
+                ],
+                "post_status": "",
+                "taxonomy": "",
+                "return_format": "object",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "bidirectional": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "sectionOwner",
+                "graphql_capability": "",
+                "graphql_connection_type": "one_to_one",
+                "ui": 1,
+                "bidirectional_target": []
+            },
+            {
+                "key": "field_6b0cd59346ae1",
+                "label": "Section Type",
+                "name": "section_type",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "hero": "Hero",
+                    "features": "Features",
+                    "about": "About",
+                    "services": "Services",
+                    "testimonials": "Testimonials",
+                    "pricing": "Pricing",
+                    "faq": "FAQ",
+                    "cta": "Call to Action",
+                    "contact": "Contact",
+                    "footer": "Footer"
+                },
+                "default_value": "hero",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "sectionType",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0
+            },
+            {
+                "key": "field_6b0cd61f46ae2",
+                "label": "Section Order",
+                "name": "section_order",
+                "aria-label": "",
+                "type": "number",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": 0,
+                "min": "",
+                "max": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "step": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "sectionOrder",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eeae086fa5",
+                "label": "Hero Eyebrow",
+                "name": "hero_eyebrow",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroEyebrow",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eeba286fa6",
+                "label": "Hero Heading",
+                "name": "hero_heading",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroHeading",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eebba86fa7",
+                "label": "Hero Description",
+                "name": "hero_description",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "rows": "",
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroDescription",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eebd686fa8",
+                "label": "Hero Image",
+                "name": "hero_image",
+                "aria-label": "",
+                "type": "image",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "return_format": "array",
+                "library": "all",
+                "min_width": "",
+                "min_height": "",
+                "min_size": "",
+                "max_width": "",
+                "max_height": "",
+                "max_size": "",
+                "mime_types": "",
+                "allow_in_bindings": 0,
+                "preview_size": "medium",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroImage",
+                "graphql_capability": ""
+            },
+            {
+                "key": "field_6b0eebf286fa9",
+                "label": "Primary Button Text",
+                "name": "hero_primary_button_text",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroPrimaryButtonText",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eec7f86faa",
+                "label": "Primary Button URL",
+                "name": "hero_primary_button_url",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroPrimaryButtonUrl",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eed3b86fab",
+                "label": "Secondary Button Text",
+                "name": "secondary_button_text",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroSecondaryButtonText",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eed5f86fac",
+                "label": "Secondary Button URL",
+                "name": "secondary_button_url",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroSecondaryButtonUrl",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0eed7486fad",
+                "label": "Hero Alignment",
+                "name": "hero_alignment",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "left": "Left",
+                    "center": "Center",
+                    "right": "Right"
+                },
+                "default_value": false,
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroAlignment",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0
+            },
+            {
+                "key": "field_6b0eed9786fae",
+                "label": "Hero Variant",
+                "name": "hero_variant",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "hero"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "split": "Split Layout",
+                    "centered": "Centered Layout",
+                    "image_right": "Image Right",
+                    "image_left": "Image Left"
+                },
+                "default_value": false,
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "heroVariant",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "section"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "",
+        "show_in_rest": 0,
+        "display_title": "",
+        "enable_acf_abilities": 1,
+        "ai_description": "",
+        "show_in_graphql": 1,
+        "graphql_field_name": "sectionConfiguration",
+        "graphql_capability": "",
+        "map_graphql_types_from_location_rules": 1,
+        "graphql_types": [
+            "Section"
+        ]
+    },
+    {
+        "key": "group_6b0c03d698824",
+        "title": "Website Configuration",
+        "fields": [
+            {
+                "key": "field_6b0c03d7889bd",
+                "label": "Website Domain",
+                "name": "website_domain",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "website-a.com",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "websiteDomain",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0c41a633179",
+                "label": "Primary Color",
+                "name": "primary_color",
+                "aria-label": "",
+                "type": "color_picker",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "enable_opacity": 0,
+                "return_format": "string",
+                "allow_in_bindings": 0,
+                "show_custom_palette": 0,
+                "show_color_wheel": 1,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "primaryColor",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "custom_palette_source": "",
+                "palette_colors": ""
+            },
+            {
+                "key": "field_6b0c4ab3a19de",
+                "label": "Background Color",
+                "name": "background_color",
+                "aria-label": "",
+                "type": "color_picker",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "enable_opacity": 0,
+                "return_format": "string",
+                "allow_in_bindings": 0,
+                "show_custom_palette": 0,
+                "show_color_wheel": 1,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "backgroundColor",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "custom_palette_source": "",
+                "palette_colors": ""
+            },
+            {
+                "key": "field_6b0c4adea19df",
+                "label": "Font Family",
+                "name": "font_family",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "allow_in_bindings": 0,
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "fontFamily",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0c4af0a19e0",
+                "label": "Layout",
+                "name": "layout",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "expanded": "Expanded",
+                    "compact": "Compact"
+                },
+                "default_value": "expanded",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "layout",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "website"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "",
+        "show_in_rest": 0,
+        "display_title": "",
+        "enable_acf_abilities": 1,
+        "ai_description": "",
+        "show_in_graphql": 1,
+        "graphql_field_name": "websiteConfiguration",
+        "graphql_capability": "",
+        "map_graphql_types_from_location_rules": 0,
+        "graphql_types": ""
+    }
+]
