@@ -3,6 +3,29 @@ import type { Tenant } from "@/lib/tenant";
 import type { SiteNavigationConfig, WebsiteNavigationItem } from "@/lib/types";
 import SiteNavigation from "@/components/site/SiteNavigation";
 
+const GENERIC_FONT_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "system-ui",
+  "cursive",
+  "fantasy",
+]);
+
+function getFontStack(configuredFont: string): string {
+  const configuredFamilies = configuredFont
+    .split(",")
+    .map((family) => family.trim().replace(/^['"]|['"]$/g, ""))
+    .filter((family) => /^[\p{L}\p{N}\s_-]+$/u.test(family))
+    .map((family) =>
+      GENERIC_FONT_FAMILIES.has(family.toLowerCase())
+        ? family.toLowerCase()
+        : `"${family}"`
+    );
+
+  return [...configuredFamilies, "var(--font-inter)", "Arial", "sans-serif"].join(", ");
+}
+
 type SiteTemplateProps = {
   tenant: Tenant;
   navigationItems: WebsiteNavigationItem[];
@@ -23,7 +46,7 @@ function SiteFrame({
       style={{
         backgroundColor: tenant.design.backgroundColor,
         color: "#0f172a",
-        fontFamily: tenant.design.fontFamily,
+        fontFamily: getFontStack(tenant.design.fontFamily),
       }}
     >
       <SiteNavigation tenant={tenant} items={navigationItems} config={navigationConfig} />
