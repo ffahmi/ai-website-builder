@@ -65,3 +65,22 @@ export async function getTenantByDomain(
 
   return matchedTenant;
 }
+
+export async function getTenantByRoute(
+  route: string
+): Promise<Tenant | null> {
+  const routeMap: Record<string, string> = {
+    nz: "website-b",
+    au: "website-a",
+  };
+
+  const tenantSlug = routeMap[route.toLowerCase()];
+
+  if (!tenantSlug) {
+    return null;
+  }
+
+  const tenants = await getTenants();
+
+  return tenants.find((tenant) => tenant.id === tenantSlug) ?? null;
+}
