@@ -7,6 +7,7 @@ import type {
   WebsiteNavigation,
   WebsiteNavigationItem,
   WebsiteData,
+  SiteNavigationConfig,
 } from "@/lib/types";
 
 const WP_API_URL = process.env.WP_API_URL;
@@ -18,6 +19,7 @@ export type {
   WebsiteNavigation,
   WebsiteNavigationItem,
   WebsiteData,
+  SiteNavigationConfig,
 } from "@/lib/types";
 
 // ============================================
@@ -290,6 +292,43 @@ const GET_SECTIONS_QUERY = `
   }
 `;
 
+// These optional fields are provided by the proposed Navigation fields in the
+// Section Configuration ACF group. Keep this query isolated so an unimported
+// field group cannot break the existing published section or menu queries.
+const GET_NAVIGATION_SECTION_QUERY = `
+  query GetNavigationSection {
+    sections(first: 100, where: { status: PUBLISH }) {
+      nodes {
+        databaseId
+        title
+        sectionConfiguration {
+          sectionOrder
+          sectionType
+          sectionOwner {
+            node {
+              ... on Page {
+                databaseId
+              }
+            }
+          }
+          navigationLogo {
+            node {
+              databaseId
+              sourceUrl
+              altText
+            }
+          }
+          navigationItems
+          navigationPrimaryButtonText
+          navigationPrimaryButtonUrl
+          navigationSecondaryButtonText
+          navigationSecondaryButtonUrl
+        }
+      }
+    }
+  }
+`;
+
 const GET_DRAFT_SECTION_PREVIEW_QUERY = `
   query DraftSection($id: ID!) {
     section(id: $id, idType: DATABASE_ID) {
@@ -536,6 +575,121 @@ export async function getWebsiteNavigation(
   };
 }
 
+function isSafeNavigationUrl(value: string): boolean {
+  return /^(https?:\/\/|mailto:|tel:|#)/i.test(value) ||
+    (value.startsWith("/") && !value.startsWith("//"));
+}
+
+function parseNavigationItems(value: string | null | undefined): WebsiteNavigationItem[] {
+  if (!value) return [];
+
+  const roots: WebsiteNavigationItem[] = [];
+  const parents: { indent: number; item: WebsiteNavigationItem }[] = [];
+  let order = 0;
+
+  for (const [lineIndex, rawLine] of value.split(/\r?\n/).entries()) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const separator = line.indexOf("|");
+    if (separator < 1) continue;
+
+    const label = line.slice(0, separator).trim();
+    const url = line.slice(separator + 1).trim();
+    if (!label || !url || !isSafeNavigationUrl(url)) continue;
+
+    const indent = rawLine.length - rawLine.trimStart().length;
+    const item: WebsiteNavigationItem = {
+      id: -(lineIndex + 1),
+      label,
+      url,
+      target: null,
+      cssClasses: [],
+      order: order++,
+      connectedPage: null,
+      children: [],
+    };
+
+    while (parents.length && parents[parents.length - 1].indent >= indent) {
+      parents.pop();
+    }
+
+    const parent = parents[parents.length - 1]?.item;
+    if (parent) parent.children.push(item);
+    else roots.push(item);
+    parents.push({ indent, item });
+  }
+
+  return roots;
+}
+
+function navigationAction(label: string | null | undefined, href: string | null | undefined) {
+  return label?.trim() && href?.trim() && isSafeNavigationUrl(href.trim())
+    ? { label: label.trim(), href: href.trim() }
+    : null;
+}
+
+/**
+ * Reads the published Navigation Section attached to a tenant's Home page.
+ * Returns null when the optional ACF fields have not been imported/exposed;
+ * callers should then retain the existing native WordPress menu as fallback.
+ */
+export async function getWebsiteNavigationSection(
+  homePageId: number
+): Promise<SiteNavigationConfig | null> {
+  try {
+    const data = await fetchGraphQL<{
+      sections?: {
+        nodes: {
+          databaseId: number;
+          title: string;
+          sectionConfiguration: {
+            sectionOrder: number | null;
+            sectionType: string[] | null;
+            sectionOwner: { node: { databaseId: number } | null } | null;
+            navigationLogo: { node: { sourceUrl: string | null; altText: string | null } | null } | null;
+            navigationItems: string | null;
+            navigationPrimaryButtonText: string | null;
+            navigationPrimaryButtonUrl: string | null;
+            navigationSecondaryButtonText: string | null;
+            navigationSecondaryButtonUrl: string | null;
+          } | null;
+        }[];
+      };
+    }>(GET_NAVIGATION_SECTION_QUERY);
+
+    const section = data.sections?.nodes
+      .filter((candidate) =>
+        candidate.sectionConfiguration?.sectionOwner?.node?.databaseId === homePageId &&
+        candidate.sectionConfiguration.sectionType?.[0]?.toLowerCase() === "navigation"
+      )
+      .sort((a, b) =>
+        (a.sectionConfiguration?.sectionOrder ?? 0) -
+        (b.sectionConfiguration?.sectionOrder ?? 0)
+      )[0];
+    const config = section?.sectionConfiguration;
+    if (!config) return null;
+
+    const logo = config.navigationLogo?.node?.sourceUrl;
+    return {
+      logo: logo
+        ? { src: logo, alt: config.navigationLogo?.node?.altText || "" }
+        : null,
+      items: parseNavigationItems(config.navigationItems),
+      primaryAction: navigationAction(
+        config.navigationPrimaryButtonText,
+        config.navigationPrimaryButtonUrl
+      ),
+      secondaryAction: navigationAction(
+        config.navigationSecondaryButtonText,
+        config.navigationSecondaryButtonUrl
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
+
 // ============================================
 // GET SECTIONS BY PAGE ID
 // ============================================
@@ -564,7 +718,8 @@ export async function getWebsiteSections(
     .filter(
       (section) =>
         section.sectionConfiguration?.sectionOwner?.node?.databaseId ===
-        pageId
+          pageId &&
+        section.sectionConfiguration?.sectionType?.[0]?.toLowerCase() !== "navigation"
     )
     .sort(
       (a, b) =>

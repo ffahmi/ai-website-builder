@@ -1,11 +1,13 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import type { Tenant } from "@/lib/tenant";
-import type { WebsiteNavigationItem } from "@/lib/types";
+import type { SiteNavigationConfig, WebsiteNavigationItem } from "@/lib/types";
 import { getPublicPathForWordPressPage, getWordPressPageSlug } from "@/lib/page-routing";
 
 type SiteNavigationProps = {
   tenant: Tenant;
   items: WebsiteNavigationItem[];
+  config?: SiteNavigationConfig | null;
 };
 
 function navigationHref(item: WebsiteNavigationItem, tenant: Tenant): string | null {
@@ -127,31 +129,42 @@ function MobileNavigationItems({ items, tenant }: { items: WebsiteNavigationItem
   );
 }
 
-function ActionLink({ item, tenant }: { item: WebsiteNavigationItem | undefined; tenant: Tenant }) {
-  if (!item) return <span aria-hidden="true" />;
-  const href = navigationHref(item, tenant);
+function ActionLink({
+  item,
+  action,
+  tenant,
+}: {
+  item: WebsiteNavigationItem | undefined;
+  action?: SiteNavigationConfig["primaryAction"];
+  tenant: Tenant;
+}) {
+  if (!item && !action) return <span aria-hidden="true" />;
+  const href = action?.href || (item ? navigationHref(item, tenant) : null);
   if (!href) return <span aria-hidden="true" />;
+  const label = action?.label || item?.label;
+  if (!label) return <span aria-hidden="true" />;
 
   return (
     <a
       href={href}
-      target={item.target || undefined}
-      rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+      target={item?.target || undefined}
+      rel={item?.target === "_blank" ? "noopener noreferrer" : undefined}
       className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm font-semibold leading-5 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2"
       style={{ color: tenant.design.primaryColor, borderColor: tenant.design.primaryColor }}
     >
-      <span>{item.label}</span>
+      <span>{label}</span>
       <span aria-hidden="true" className="text-lg leading-none">›</span>
     </a>
   );
 }
 
-export default function SiteNavigation({ tenant, items }: SiteNavigationProps) {
+export default function SiteNavigation({ tenant, items, config }: SiteNavigationProps) {
   const homeSlug = getWordPressPageSlug(tenant.id, "home");
   const homeHref = homeSlug ? getPublicPathForWordPressPage(tenant.id, homeSlug) : null;
   const leftAction = items.find((item) => item.cssClasses.includes("nav-cta-left"));
   const rightAction = items.find((item) => item.cssClasses.includes("nav-cta-right"));
-  const primaryItems = items.filter(
+  const configuredItems = config?.items.length ? config.items : items;
+  const primaryItems = configuredItems.filter(
     (item) =>
       !item.cssClasses.includes("nav-cta-left") &&
       !item.cssClasses.includes("nav-cta-right")
@@ -165,13 +178,26 @@ export default function SiteNavigation({ tenant, items }: SiteNavigationProps) {
       <div className={`mx-auto w-full ${width} px-4 sm:px-6`}>
         <div className={`grid ${headerHeight} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4`}>
           <div className="justify-self-start">
-            <div className="hidden md:block"><ActionLink item={leftAction} tenant={tenant} /></div>
+            <div className="hidden md:block"><ActionLink item={leftAction} action={config?.primaryAction} tenant={tenant} /></div>
           </div>
-          <div className="justify-self-center truncate text-center text-xl font-bold tracking-tight sm:text-2xl" style={brandStyle}>
-            {homeHref ? <a href={homeHref} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">{tenant.name}</a> : tenant.name}
+          <div className="flex min-w-0 justify-self-center items-center justify-center text-center" style={brandStyle}>
+            <a href={homeHref || "#"} aria-label={`${tenant.name} home`} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">
+              {config?.logo ? (
+                <Image
+                  src={config.logo.src}
+                  alt={config.logo.alt || tenant.name}
+                  width={280}
+                  height={56}
+                  unoptimized
+                  className="h-9 max-w-[min(42vw,280px)] object-contain sm:h-11"
+                />
+              ) : (
+                <span className="truncate text-xl font-bold tracking-tight sm:text-2xl">{tenant.name}</span>
+              )}
+            </a>
           </div>
           <div className="justify-self-end">
-            <div className="hidden md:block"><ActionLink item={rightAction} tenant={tenant} /></div>
+            <div className="hidden md:block"><ActionLink item={rightAction} action={config?.secondaryAction} tenant={tenant} /></div>
           </div>
         </div>
 
@@ -186,10 +212,10 @@ export default function SiteNavigation({ tenant, items }: SiteNavigationProps) {
                 <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-180">⌄</span>
               </summary>
               <nav aria-label="Mobile navigation" className="pb-3">
-                {(leftAction || rightAction) && (
+                {(leftAction || rightAction || config?.primaryAction || config?.secondaryAction) && (
                   <div className="flex flex-wrap gap-2 pb-3">
-                    <ActionLink item={leftAction} tenant={tenant} />
-                    <ActionLink item={rightAction} tenant={tenant} />
+                    <ActionLink item={leftAction} action={config?.primaryAction} tenant={tenant} />
+                    <ActionLink item={rightAction} action={config?.secondaryAction} tenant={tenant} />
                   </div>
                 )}
                 <MobileNavigationItems items={primaryItems} tenant={tenant} />

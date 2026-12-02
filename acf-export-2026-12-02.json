@@ -123,7 +123,8 @@
                     "faq": "FAQ",
                     "cta": "Call to Action",
                     "contact": "Contact",
-                    "footer": "Footer"
+                    "footer": "Footer",
+                    "navigation": "Navigation"
                 },
                 "default_value": "hero",
                 "return_format": "value",
@@ -523,6 +524,214 @@
                 "placeholder": "",
                 "create_options": 0,
                 "save_options": 0
+            },
+            {
+                "key": "field_6b0f100000001",
+                "label": "Navigation Logo",
+                "name": "navigation_logo",
+                "aria-label": "",
+                "type": "image",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "return_format": "array",
+                "library": "all",
+                "min_width": "",
+                "min_height": "",
+                "min_size": "",
+                "max_width": "",
+                "max_height": "",
+                "max_size": "",
+                "mime_types": "",
+                "preview_size": "medium",
+                "graphql_field_name": "navigationLogo",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": ""
+            },
+            {
+                "key": "field_6b0f100000002",
+                "label": "Navigation Links",
+                "name": "navigation_items",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Enter one link per line using Label | URL. Indent child links with two spaces. Example: About | /about\\n  Our team | /about/team",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 8,
+                "placeholder": "About | /about\nServices | /services",
+                "new_lines": "",
+                "graphql_field_name": "navigationItems",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0f100000003",
+                "label": "Primary Button Text",
+                "name": "navigation_primary_button_text",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "graphql_field_name": "navigationPrimaryButtonText",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0f100000004",
+                "label": "Primary Button URL",
+                "name": "navigation_primary_button_url",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "graphql_field_name": "navigationPrimaryButtonUrl",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0f100000005",
+                "label": "Secondary Button Text",
+                "name": "navigation_secondary_button_text",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "graphql_field_name": "navigationSecondaryButtonText",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b0f100000006",
+                "label": "Secondary Button URL",
+                "name": "navigation_secondary_button_url",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_6b0cd59346ae1",
+                            "operator": "==",
+                            "value": "navigation"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "graphql_field_name": "navigationSecondaryButtonUrl",
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "graphql_non_null": 0
             }
         ],
         "location": [

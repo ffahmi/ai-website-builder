@@ -47,7 +47,26 @@ export type SectionData = {
     heroSecondaryButtonUrl: string | null;
     heroAlignment: string[] | null;
     heroVariant: string[] | null;
+    navigationLogo?: {
+      node: {
+        databaseId: number;
+        sourceUrl: string | null;
+        altText: string | null;
+      } | null;
+    } | null;
+    navigationItems?: string | null;
+    navigationPrimaryButtonText?: string | null;
+    navigationPrimaryButtonUrl?: string | null;
+    navigationSecondaryButtonText?: string | null;
+    navigationSecondaryButtonUrl?: string | null;
   } | null;
+};
+
+export type SiteNavigationConfig = {
+  logo: { src: string; alt: string } | null;
+  items: WebsiteNavigationItem[];
+  primaryAction: { label: string; href: string } | null;
+  secondaryAction: { label: string; href: string } | null;
 };
 
 export type DraftSectionPreviewData = {

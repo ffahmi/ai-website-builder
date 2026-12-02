@@ -1,17 +1,19 @@
 import type { ReactNode } from "react";
 import type { Tenant } from "@/lib/tenant";
-import type { WebsiteNavigationItem } from "@/lib/types";
+import type { SiteNavigationConfig, WebsiteNavigationItem } from "@/lib/types";
 import SiteNavigation from "@/components/site/SiteNavigation";
 
 type SiteTemplateProps = {
   tenant: Tenant;
   navigationItems: WebsiteNavigationItem[];
+  navigationConfig?: SiteNavigationConfig | null;
   children: ReactNode;
 };
 
 function SiteFrame({
   tenant,
   navigationItems,
+  navigationConfig,
   children,
 }: SiteTemplateProps) {
   return (
@@ -24,7 +26,7 @@ function SiteFrame({
         fontFamily: tenant.design.fontFamily,
       }}
     >
-      <SiteNavigation tenant={tenant} items={navigationItems} />
+      <SiteNavigation tenant={tenant} items={navigationItems} config={navigationConfig} />
       {children}
     </main>
   );
