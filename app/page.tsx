@@ -7,6 +7,8 @@ import { getTenantByDomain } from "@/lib/tenant";
 import { getWordPressPageSlug } from "@/lib/page-routing";
 import TenantSiteRenderer from "@/components/site/TenantSiteRenderer";
 
+export const instant = false;
+
 export default async function Home() {
   await connection();
 
