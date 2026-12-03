@@ -8,6 +8,7 @@ import type {
   WebsiteNavigationItem,
   WebsiteData,
   SiteNavigationConfig,
+  PageTemplateId,
 } from "@/lib/types";
 
 const WP_API_URL = process.env.WP_API_URL;
@@ -20,6 +21,7 @@ export type {
   WebsiteNavigationItem,
   WebsiteData,
   SiteNavigationConfig,
+  PageTemplateId,
 } from "@/lib/types";
 
 // ============================================
@@ -183,6 +185,18 @@ const GET_PAGE_QUERY = `
   }
 `;
 
+// Kept separate from the stable page query so existing routes keep working
+// until Page Configuration is updated and exposes pageTemplate in WPGraphQL.
+const GET_PAGE_TEMPLATE_QUERY = `
+  query GetPageTemplate($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      pageConfiguration {
+        pageTemplate
+      }
+    }
+  }
+`;
+
 const GET_WEBSITES_QUERY = `
   query GetWebsites {
     websites {
@@ -292,6 +306,26 @@ const GET_SECTIONS_QUERY = `
   }
 `;
 
+async function getConfiguredPageTemplate(databaseId: number): Promise<PageTemplateId | null> {
+  try {
+    const data = await fetchGraphQL<{
+      page?: {
+        pageConfiguration?: {
+          pageTemplate?: string | string[] | null;
+        } | null;
+      } | null;
+    }>(GET_PAGE_TEMPLATE_QUERY, { id: String(databaseId) });
+    const value = data.page?.pageConfiguration?.pageTemplate;
+    const template = Array.isArray(value) ? value[0] : value;
+
+    return template === "lumen_home" || template === "services_landing" || template === "company_profile"
+      ? template
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 // These optional fields are provided by the proposed Navigation fields in the
 // Section Configuration ACF group. Keep this query isolated so an unimported
 // field group cannot break the existing published section or menu queries.
@@ -400,6 +434,7 @@ export async function getPages(
       link: page.link,
       title: page.title,
       content: page.content,
+      pageTemplate: null,
     }));
 }
 
@@ -444,6 +479,8 @@ export async function getPage(
     return null;
   }
 
+  const pageTemplate = await getConfiguredPageTemplate(page.databaseId);
+
   return {
     id: page.databaseId,
     date: page.date,
@@ -452,6 +489,7 @@ export async function getPage(
     link: page.link,
     title: page.title,
     content: page.content,
+    pageTemplate,
   };
 }
 

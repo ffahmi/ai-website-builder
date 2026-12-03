@@ -170,12 +170,12 @@ export default function SiteNavigation({ tenant, items, config }: SiteNavigation
       !item.cssClasses.includes("nav-cta-right")
   );
   const brandStyle = { color: tenant.design.primaryColor } as CSSProperties;
-  const width = tenant.layout === "compact" ? "max-w-5xl" : "max-w-7xl";
+  const width = tenant.layout === "compact" ? "max-w-[1280px]" : "max-w-none";
   const headerHeight = tenant.layout === "compact" ? "min-h-14" : "min-h-[62px]";
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className={`mx-auto w-full ${width} px-4 sm:px-6`}>
+      <div className={`mx-auto w-full ${width} px-4 sm:px-6 ${tenant.layout === "expanded" ? "lg:px-12" : ""}`}>
         <div className={`grid ${headerHeight} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4`}>
           <div className="justify-self-start">
             <div className="hidden md:block"><ActionLink item={leftAction} action={config?.primaryAction} tenant={tenant} /></div>

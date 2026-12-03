@@ -10,8 +10,8 @@ export default function FooterSection({ theme, content }: SectionComponentProps)
   const hasContent = content.brandName || content.description || content.logo || groups.length > 0 || content.contactItems?.length || content.socialLinks?.length || content.copyright || content.action;
   if (!hasContent) return null;
 
-  const width = theme.layout === "compact" ? "max-w-5xl" : "max-w-7xl";
-  const spacing = theme.layout === "compact" ? "px-4 py-10 sm:px-6 lg:px-8" : "px-5 py-12 sm:px-8 lg:px-12";
+  const width = theme.layout === "compact" ? "max-w-[1280px]" : "max-w-none";
+  const spacing = theme.layout === "compact" ? "px-4 py-10 sm:px-6" : "px-4 py-12 sm:px-6 lg:px-12";
 
   return (
     <footer data-layout={theme.layout} className={`${spacing} text-white`} style={{ backgroundColor: "#0f172a" }}>

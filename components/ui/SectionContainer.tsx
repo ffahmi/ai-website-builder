@@ -15,8 +15,8 @@ export default function SectionContainer({
   labelledBy,
 }: SectionContainerProps) {
   const spacing = theme.layout === "compact" ? "py-12 sm:py-16" : "py-20 sm:py-24";
-  const width = theme.layout === "compact" ? "max-w-5xl" : "max-w-7xl";
-  const padding = theme.layout === "compact" ? "px-4 sm:px-6 lg:px-8" : "px-5 sm:px-8 lg:px-12";
+  const width = theme.layout === "compact" ? "max-w-[1280px]" : "max-w-none";
+  const padding = theme.layout === "compact" ? "px-4 sm:px-6" : "px-4 sm:px-6 lg:px-12";
 
   return (
     <section

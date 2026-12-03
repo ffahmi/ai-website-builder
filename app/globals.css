@@ -24,3 +24,112 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), Inter, Arial, Helvetica, sans-serif;
 }
+
+/* Lumen Business Home — full-width, image-led landing page. */
+.page-template-lumen_home [data-section-type="hero"] {
+  min-height: 30rem;
+  padding-block: 4rem;
+  background: #142b45 !important;
+  color: white;
+}
+
+.page-template-lumen_home [data-section-type="hero"]::after {
+  position: absolute;
+  z-index: 0;
+  background: linear-gradient(90deg, rgb(8 22 37 / 78%), rgb(8 22 37 / 20%));
+  content: "";
+  inset: 0;
+}
+
+.page-template-lumen_home [data-section-type="hero"] > div {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.page-template-lumen_home [data-section-type="hero"] > div > .relative {
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  inset: -4rem -3rem;
+  width: auto;
+  height: auto;
+  opacity: 0.82;
+  box-shadow: none;
+}
+
+.page-template-lumen_home [data-section-type="hero"] h1,
+.page-template-lumen_home [data-section-type="hero"] p {
+  color: white !important;
+}
+
+.page-template-lumen_home [data-section-type="hero"] > div > div:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+}
+
+.page-template-lumen_home [data-section-type="features"] {
+  background: #f1f5f9;
+}
+
+.page-template-lumen_home [data-section-type="services"] {
+  background: #191919;
+}
+
+.page-template-lumen_home [data-section-type="services"] h2,
+.page-template-lumen_home [data-section-type="services"] h3 {
+  color: white;
+}
+
+.page-template-lumen_home [data-section-type="services"] p {
+  color: #cbd5e1;
+}
+
+.page-template-lumen_home [data-section-type="services"] li {
+  border-color: #374151;
+  background: #252525;
+}
+
+.page-template-lumen_home [data-section-type="about"] {
+  background: #f3f4f6;
+}
+
+.page-template-lumen_home [data-section-type="testimonials"] {
+  background: #f8fafc;
+}
+
+/* Services landing — puts the service catalog first and gives it contrast. */
+.page-template-services_landing [data-section-type="hero"] {
+  background: #eff6ff !important;
+}
+
+.page-template-services_landing [data-section-type="services"] {
+  background: #f8fafc;
+}
+
+.page-template-services_landing [data-section-type="services"] li {
+  border-color: #dbeafe;
+  box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+}
+
+/* Company profile — a quieter editorial treatment for About and Contact. */
+.page-template-company_profile [data-section-type="hero"] {
+  background: #f8fafc !important;
+}
+
+.page-template-company_profile [data-section-type="about"] {
+  background: #f1f5f9;
+}
+
+.page-template-company_profile [data-section-type="contact"] {
+  background: #0f172a;
+  color: white;
+}
+
+.page-template-company_profile [data-section-type="contact"] h2,
+.page-template-company_profile [data-section-type="contact"] h3,
+.page-template-company_profile [data-section-type="contact"] p {
+  color: white;
+}

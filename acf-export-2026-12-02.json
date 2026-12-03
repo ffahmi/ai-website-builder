@@ -34,6 +34,41 @@
                 "graphql_connection_type": "one_to_one",
                 "ui": 1,
                 "bidirectional_target": []
+            },
+            {
+                "key": "field_6b0f200000001",
+                "label": "Page Template",
+                "name": "page_template",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Choose the visual template for this page. Sections and their order remain controlled by the linked Section records.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "lumen_home": "Lumen Business Home",
+                    "services_landing": "Services Landing",
+                    "company_profile": "Company Profile"
+                },
+                "default_value": false,
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 1,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_field_name": "pageTemplate",
+                "graphql_capability": "",
+                "graphql_non_null": 0,
+                "ajax": 0,
+                "placeholder": "Select a page template",
+                "create_options": 0,
+                "save_options": 0
             }
         ],
         "location": [

@@ -13,7 +13,10 @@ export type PageData = {
   link: string;
   title: string;
   content: string;
+  pageTemplate: PageTemplateId | null;
 };
+
+export type PageTemplateId = "lumen_home" | "services_landing" | "company_profile";
 
 export type SectionData = {
   id: number;

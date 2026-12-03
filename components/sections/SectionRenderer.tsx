@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import type { SectionData } from "@/lib/types";
+import type { SectionData, TenantTheme } from "@/lib/types";
 import AboutSection from "./AboutSection";
 import CTASection from "./CTASection";
 import ContactSection from "./ContactSection";
@@ -114,10 +114,10 @@ function toSectionContent(section: SectionData, type: string): SectionViewConten
   }
 }
 
-function UnsupportedSection({ section, sectionType }: { section: SectionData; sectionType: string }) {
+function UnsupportedSection({ section, sectionType, theme }: { section: SectionData; sectionType: string; theme: TenantTheme }) {
   return (
-    <section data-section-type={sectionType} className="border-b px-5 py-8 sm:px-8">
-      <div className="mx-auto max-w-7xl">
+    <section data-section-type={sectionType} className={`border-b px-4 py-8 sm:px-6 ${theme.layout === "expanded" ? "lg:px-12" : ""}`}>
+      <div className={`mx-auto w-full ${theme.layout === "compact" ? "max-w-[1280px]" : "max-w-none"}`}>
         <div className="mb-3 flex items-center gap-3">
           <span className="rounded bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">Unsupported section: {sectionType}</span>
           <span className="text-xs text-slate-400">Order: {section.sectionConfiguration?.sectionOrder ?? 0}</span>
@@ -132,10 +132,10 @@ function UnsupportedSection({ section, sectionType }: { section: SectionData; se
 export default function SectionRenderer({ section, theme }: Omit<SectionComponentProps, "content">) {
   const sectionType = firstValue(section.sectionConfiguration?.sectionType)?.toLowerCase() ?? "unknown";
   const registration = SECTION_REGISTRY[sectionType];
-  if (!registration) return <UnsupportedSection section={section} sectionType={sectionType} />;
+  if (!registration) return <UnsupportedSection section={section} sectionType={sectionType} theme={theme} />;
 
   const content = toSectionContent(section, sectionType);
-  if (!content) return <UnsupportedSection section={section} sectionType={sectionType} />;
+  if (!content) return <UnsupportedSection section={section} sectionType={sectionType} theme={theme} />;
 
   const requestedVariant = "variant" in content ? content.variant?.toLowerCase() : undefined;
   const Component = (requestedVariant && registration.variants[requestedVariant]) || registration.default;

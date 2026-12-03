@@ -15,9 +15,9 @@ export default function HeroSection({ section, theme, content }: SectionComponen
       : alignment === "right"
         ? "items-end text-right"
         : "items-start text-left";
-  const width = theme.layout === "compact" ? "max-w-5xl" : "max-w-7xl";
+  const width = theme.layout === "compact" ? "max-w-[1280px]" : "max-w-none";
   const sectionSpacing = theme.layout === "compact"
-    ? "px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+    ? "px-4 py-12 sm:px-6 sm:py-16"
     : "px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24";
   const gridGap = theme.layout === "compact" ? "gap-8 lg:gap-12" : "gap-10 lg:gap-16";
   const columns =
