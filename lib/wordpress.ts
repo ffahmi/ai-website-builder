@@ -2,6 +2,7 @@ import "server-only";
 
 import type {
   DraftSectionPreviewData,
+  DraftPagePreviewData,
   PageData,
   SectionData,
   WebsiteNavigation,
@@ -15,6 +16,7 @@ const WP_API_URL = process.env.WP_API_URL;
 
 export type {
   DraftSectionPreviewData,
+  DraftPagePreviewData,
   PageData,
   SectionData,
   WebsiteNavigation,
@@ -382,6 +384,68 @@ const GET_DRAFT_SECTION_PREVIEW_QUERY = `
               slug
             }
           }
+        }
+      }
+    }
+  }
+`;
+
+const GET_DRAFT_PAGE_PREVIEW_QUERY = `
+  query DraftPagePreview($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      databaseId
+      slug
+      status
+      title
+      content
+      pageConfiguration {
+        websiteOwner {
+          node {
+            databaseId
+          }
+        }
+      }
+    }
+  }
+`;
+
+const GET_PREVIEW_SECTIONS_QUERY = `
+  query PreviewSections {
+    sections(first: 100, where: { status: [PUBLISH, DRAFT] }) {
+      nodes {
+        databaseId
+        title
+        slug
+        status
+        content
+        sectionConfiguration {
+          sectionOrder
+          sectionType
+          sectionOwner {
+            node {
+              ... on Page {
+                databaseId
+                title
+                uri
+              }
+            }
+          }
+          heroEyebrow
+          heroHeading
+          heroDescription
+          heroImage {
+            node {
+              databaseId
+              sourceUrl
+              altText
+            }
+          }
+          heroPrimaryButtonText
+          heroPrimaryButtonUrl
+          heroSecondaryButtonText
+          heroSecondaryButtonUrl
+          heroAlignment
+          heroVariant
         }
       }
     }
@@ -800,4 +864,70 @@ export async function getDraftSectionPreview(
     status: section.status,
     sectionConfiguration: section.sectionConfiguration,
   };
+}
+
+export async function getDraftPagePreview(
+  databaseId: number
+): Promise<DraftPagePreviewData | null> {
+  const data = await fetchAuthenticatedPreviewGraphQL<{
+    page: {
+      databaseId: number;
+      slug: string;
+      status: string;
+      title: string;
+      content: string;
+      pageConfiguration: {
+        websiteOwner: { node: { databaseId: number } | null } | null;
+      } | null;
+    } | null;
+  }>(GET_DRAFT_PAGE_PREVIEW_QUERY, { id: String(databaseId) });
+
+  const page = data.page;
+  const ownerId = page?.pageConfiguration?.websiteOwner?.node?.databaseId;
+  if (!page || page.status.toLowerCase() !== "draft" || !ownerId) return null;
+
+  return {
+    id: page.databaseId,
+    slug: page.slug,
+    status: page.status,
+    title: page.title,
+    content: page.content,
+    websiteOwnerId: ownerId,
+    pageTemplate: null,
+  };
+}
+
+export async function getPreviewSections(pageId: number): Promise<SectionData[]> {
+  const data = await fetchAuthenticatedPreviewGraphQL<{
+    sections?: {
+      nodes: {
+        databaseId: number;
+        title: string;
+        slug: string;
+        status: string;
+        content: string;
+        sectionConfiguration: SectionData["sectionConfiguration"];
+      }[];
+    };
+  }>(GET_PREVIEW_SECTIONS_QUERY, {});
+
+  return (data.sections?.nodes ?? [])
+    .filter(
+      (section) =>
+        section.sectionConfiguration?.sectionOwner?.node?.databaseId === pageId &&
+        section.sectionConfiguration?.sectionType?.[0]?.toLowerCase() !== "navigation"
+    )
+    .sort(
+      (a, b) =>
+        (a.sectionConfiguration?.sectionOrder ?? 0) -
+        (b.sectionConfiguration?.sectionOrder ?? 0)
+    )
+    .map((section) => ({
+      id: section.databaseId,
+      title: section.title,
+      slug: section.slug,
+      status: section.status,
+      content: section.content,
+      sectionConfiguration: section.sectionConfiguration,
+    }));
 }

@@ -69,6 +69,64 @@
                 "placeholder": "Select a page template",
                 "create_options": 0,
                 "save_options": 0
+            },
+            {
+                "key": "field_6b1000000001",
+                "label": "Use as Page Template",
+                "name": "is_page_template",
+                "type": "true_false",
+                "instructions": "Enable this to mark the page as a reusable source template. This does not select its visual page template.",
+                "aria-label": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "message": "This page can be used as a reusable template",
+                "default_value": 0,
+                "ui": 1,
+                "graphql_field_name": "isPageTemplate",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_6b1000000002",
+                "label": "Page Sections",
+                "name": "page_sections",
+                "type": "post_object",
+                "instructions": "Select and order Sections owned by the Website Owner selected above.",
+                "aria-label": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "post_type": [
+                    "section"
+                ],
+                "post_status": [
+                    "publish",
+                    "draft"
+                ],
+                "taxonomy": "",
+                "return_format": "object",
+                "graphql_field_name": "pageSections",
+                "graphql_connection_type": "one_to_many",
+                "multiple": 1,
+                "allow_null": 1,
+                "bidirectional": 0,
+                "ui": 1
             }
         ],
         "location": [
@@ -94,6 +152,104 @@
         "ai_description": "",
         "show_in_graphql": 1,
         "graphql_field_name": "pageConfiguration",
+        "graphql_capability": "",
+        "map_graphql_types_from_location_rules": 0,
+        "graphql_types": ""
+    },
+    {
+        "key": "group_6b1000000000",
+        "title": "Post Configuration",
+        "fields": [
+            {
+                "key": "field_6b1000000003",
+                "label": "Website Owner",
+                "name": "website_owner",
+                "type": "post_object",
+                "instructions": "Choose the tenant website that owns this post.",
+                "aria-label": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "post_type": [
+                    "website"
+                ],
+                "post_status": "",
+                "taxonomy": "",
+                "return_format": "object",
+                "multiple": 0,
+                "allow_null": 1,
+                "bidirectional": 0,
+                "graphql_field_name": "websiteOwner",
+                "graphql_connection_type": "one_to_one",
+                "ui": 1,
+                "bidirectional_target": []
+            },
+            {
+                "key": "field_6b1000000004",
+                "label": "Post Sections",
+                "name": "post_sections",
+                "type": "post_object",
+                "instructions": "Select and order Sections owned by the Website Owner selected above.",
+                "aria-label": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "allow_in_bindings": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "",
+                "graphql_capability": "",
+                "post_type": [
+                    "section"
+                ],
+                "post_status": [
+                    "publish",
+                    "draft"
+                ],
+                "taxonomy": "",
+                "return_format": "object",
+                "graphql_field_name": "postSections",
+                "graphql_connection_type": "one_to_many",
+                "multiple": 1,
+                "allow_null": 1,
+                "bidirectional": 0,
+                "ui": 1
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "post"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "",
+        "show_in_rest": 0,
+        "display_title": "",
+        "enable_acf_abilities": 1,
+        "ai_description": "",
+        "show_in_graphql": 1,
+        "graphql_field_name": "postConfiguration",
         "graphql_capability": "",
         "map_graphql_types_from_location_rules": 0,
         "graphql_types": ""

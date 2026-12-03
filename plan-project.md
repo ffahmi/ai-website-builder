@@ -101,8 +101,7 @@ change is required.
 | CTA ACF fields and live GraphQL data | BLOCKED | No CTA-specific fields exist in the current Section Configuration contract or query. | Admin access to add fields, then verify schema and data. |
 | Website-level Footer configuration | BLOCKED | Website IDs 11 and 23 have no Footer fields; menu data should be reused where suitable. | Admin access and an approved Website-level Footer contract. |
 | Published data fetching and existing Hero rendering | DONE | `lib/wordpress.ts`, `lib/types.ts`, `components/sections/HeroSection.tsx`; the published fetch path remains unauthenticated and Hero fields are represented. | Re-run checks after current cache changes. |
-| Safe draft Section fetch primitive | DONE (primitive); PENDING (full-page preview) | `getDraftSectionPreview()` is server-only, uses authenticated no-store fetch, and rejects non-draft results; prior Section 53 verification is recorded in §10. | Signed authorization, owner-page rendering, and noindex preview route are not implemented. Section 53 remains draft. |
-| WordPress Preview action to Next.js | BLOCKED | No WordPress preview-link hook/plugin or ACF/CPT management capability is available through OneMCP. | WordPress admin/plugin access to configure a signed preview handoff. |
+| Secure draft Page preview | DONE (local implementation); PENDING (integration test) | `app/api/wordpress-preview/route.ts` validates a five-minute HMAC signature before enabling Draft Mode; `/preview/[pageId]` requires Draft Mode, verifies draft status and Website Owner, uses authenticated no-store GraphQL, and is noindex. `wordpress/mu-plugins/aiwb-next-draft-preview.php` supplies the WordPress Preview URL filter. | Install the MU-plugin, set matching `WP_PREVIEW_SECRET` / `AIWB_PREVIEW_SECRET`, configure `AIWB_NEXT_PREVIEW_URL`, then verify on a real draft Page. Section 53 remains draft. |
 | Publishing cache-revalidation endpoint | DONE (code); PENDING (integration) | `app/api/revalidate/route.ts` validates `X-WP-Revalidation-Secret`, expires the shared public GraphQL cache tag, and revalidates five public routes. Tests: missing secret config → 503; missing header → 401; valid temporary test header → 200. `lib/wordpress.ts` tags public fetches. | Set `WP_REVALIDATE_SECRET` in deployment and configure WordPress to call the endpoint after publish. Neither was changed here. |
 | Draft Home and Services content for both tenants | PENDING | Live OneMCP page audit found only four MVP pages and all are published: IDs 2, 24, 49, 51. No matching draft MVP pages exist. | Create useful tenant-owned draft copies after the ACF/preview contract is in place; published pages remain untouched. |
 | Publish-to-live end-to-end workflow | PENDING | No publish action or authenticated preview-to-publication sequence was exercised in this execution. | WordPress preview integration, draft content, Vercel secret configuration, and publish webhook. |
@@ -588,10 +587,9 @@ current implementation report when executed.
 
 ### Phase 6 --- Secure preview and publishing workflow
 
--   The authenticated server-only draft-section fetch primitive exists;
-    it is not a public preview flow.
--   WordPress custom post type Preview behavior, signed authorization,
-    owner-page rendering, and a `noindex` preview route remain pending.
+-   A signed, cookie-gated full-page draft preview is implemented locally.
+    Its WordPress MU-plugin and matching secrets still need installation/configuration,
+    followed by end-to-end verification against a real draft Page.
 -   A secret-protected cache revalidation Route Handler exists, but the
     live WordPress trigger and Vercel secret configuration are blocked on
     external access.

@@ -91,6 +91,16 @@ export type DraftSectionPreviewData = {
   } | null;
 };
 
+export type DraftPagePreviewData = {
+  id: number;
+  slug: string;
+  status: string;
+  title: string;
+  content: string;
+  websiteOwnerId: number;
+  pageTemplate: PageTemplateId | null;
+};
+
 export type WebsiteData = {
   id: number;
   slug: string;
