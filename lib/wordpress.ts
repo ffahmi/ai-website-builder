@@ -10,6 +10,7 @@ import type {
   WebsiteData,
   SiteNavigationConfig,
   PageTemplateId,
+  WebsiteFooterData,
 } from "@/lib/types";
 
 const WP_API_URL = process.env.WP_API_URL;
@@ -24,6 +25,7 @@ export type {
   WebsiteData,
   SiteNavigationConfig,
   PageTemplateId,
+  WebsiteFooterData,
 } from "@/lib/types";
 
 // ============================================
@@ -254,6 +256,39 @@ const GET_WEBSITE_NAVIGATION_QUERY = `
               }
             }
           }
+        }
+      }
+    }
+  }
+`;
+
+// Footer fields are kept in their own query so the existing tenant query stays
+// valid until the updated Website Configuration ACF group is imported.
+const GET_WEBSITE_FOOTER_QUERY = `
+  query GetWebsiteFooter {
+    websites(first: 100) {
+      nodes {
+        databaseId
+        websiteConfiguration {
+          footerVariant
+          footerLogo { node { databaseId sourceUrl altText } }
+          footerBrandName
+          footerContactHeading
+          footerContactEmail
+          footerContactPhone
+          footerContactAddress
+          footerSocialLinksText
+          footerFormHeading
+          footerFormSubmitLabel
+          footerCopyright
+          footerPrivacyLabel
+          footerPrivacyUrl
+          footerTermsLabel
+          footerTermsUrl
+          footerCtaHeading
+          footerCtaDescription
+          footerCtaButtonText
+          footerCtaButtonUrl
         }
       }
     }
@@ -682,6 +717,103 @@ function isSafeNavigationUrl(value: string): boolean {
     (value.startsWith("/") && !value.startsWith("//"));
 }
 
+function parseFooterLinks(value: string | null | undefined): WebsiteFooterData["socialLinks"] {
+  if (!value) return [];
+  return value.split(/\r?\n/).flatMap((line) => {
+    const separator = line.indexOf("|");
+    if (separator < 1) return [];
+    const label = line.slice(0, separator).trim();
+    const href = line.slice(separator + 1).trim();
+    if (!label || !isSafeNavigationUrl(href)) return [];
+    return [{ label, href }];
+  });
+}
+
+export async function getWebsiteFooter(websiteId: number): Promise<WebsiteFooterData | null> {
+  try {
+    const data = await fetchGraphQL<{
+      websites?: {
+        nodes: {
+          databaseId: number;
+          websiteConfiguration: {
+            footerVariant: string[] | null;
+            footerLogo: { node: { sourceUrl: string | null; altText: string | null } | null } | null;
+            footerBrandName: string | null;
+            footerContactHeading: string | null;
+            footerContactEmail: string | null;
+            footerContactPhone: string | null;
+            footerContactAddress: string | null;
+            footerSocialLinksText: string | null;
+            footerFormHeading: string | null;
+            footerFormSubmitLabel: string | null;
+            footerCopyright: string | null;
+            footerPrivacyLabel: string | null;
+            footerPrivacyUrl: string | null;
+            footerTermsLabel: string | null;
+            footerTermsUrl: string | null;
+            footerCtaHeading: string | null;
+            footerCtaDescription: string | null;
+            footerCtaButtonText: string | null;
+            footerCtaButtonUrl: string | null;
+          } | null;
+        }[];
+      };
+    }>(GET_WEBSITE_FOOTER_QUERY);
+
+    const config = data.websites?.nodes.find((website) => website.databaseId === websiteId)?.websiteConfiguration;
+    if (!config) return null;
+
+    const hasConfiguredContent = Boolean(
+      config.footerLogo?.node?.sourceUrl || config.footerBrandName?.trim() ||
+      config.footerContactEmail?.trim() || config.footerContactPhone?.trim() ||
+      config.footerContactAddress?.trim() || config.footerSocialLinksText?.trim() ||
+      config.footerCopyright?.trim() || config.footerPrivacyUrl?.trim() ||
+      config.footerTermsUrl?.trim() || config.footerCtaHeading?.trim() ||
+      config.footerCtaButtonText?.trim()
+    );
+    if (!hasConfiguredContent) return null;
+
+    const safeLegalLink = (label: string | null, href: string | null) =>
+      label?.trim() && href?.trim() && isSafeNavigationUrl(href.trim())
+        ? { label: label.trim(), href: href.trim() }
+        : null;
+    const variant = config.footerVariant?.[0]?.toLowerCase();
+    const email = config.footerContactEmail?.trim() || null;
+    const phone = config.footerContactPhone?.trim() || null;
+    const address = config.footerContactAddress?.trim() || null;
+
+    return {
+      variant: variant === "multi_column" || variant === "compact" || variant === "cta" ? variant : "contact_form",
+      brandName: config.footerBrandName?.trim() || null,
+      logo: config.footerLogo?.node?.sourceUrl
+        ? { src: config.footerLogo.node.sourceUrl, alt: config.footerLogo.node.altText || "" }
+        : null,
+      contactHeading: config.footerContactHeading?.trim() || "Get in Touch",
+      contactItems: [
+        ...(email ? [{ label: "Email", value: email, href: `mailto:${email}` }] : []),
+        ...(phone ? [{ label: "Phone", value: phone, href: `tel:${phone.replace(/[^+\d]/g, "")}` }] : []),
+        ...(address ? [{ label: "Address", value: address }] : []),
+      ],
+      socialLinks: parseFooterLinks(config.footerSocialLinksText),
+      formHeading: config.footerFormHeading?.trim() || "Discover our comprehensive services",
+      formSubmitLabel: config.footerFormSubmitLabel?.trim() || "Submit",
+      ctaHeading: config.footerCtaHeading?.trim() || null,
+      ctaDescription: config.footerCtaDescription?.trim() || null,
+      action: config.footerCtaButtonText?.trim() && config.footerCtaButtonUrl?.trim() && isSafeNavigationUrl(config.footerCtaButtonUrl.trim())
+        ? { label: config.footerCtaButtonText.trim(), href: config.footerCtaButtonUrl.trim() }
+        : null,
+      legalLinks: [
+        safeLegalLink(config.footerPrivacyLabel, config.footerPrivacyUrl),
+        safeLegalLink(config.footerTermsLabel, config.footerTermsUrl),
+      ].filter((link): link is { label: string; href: string } => link !== null),
+      copyright: config.footerCopyright?.trim() || null,
+    };
+  } catch {
+    // The optional Website footer fields may not be available in WPGraphQL yet.
+    return null;
+  }
+}
+
 function parseNavigationItems(value: string | null | undefined): WebsiteNavigationItem[] {
   if (!value) return [];
 
@@ -816,7 +948,7 @@ export async function getWebsiteSections(
     throw new Error("WPGraphQL returned no sections data");
   }
 
-  return data.sections.nodes
+  const selectedSections = data.sections.nodes
     .filter(
       (section) =>
         section.sectionConfiguration?.sectionOwner?.node?.databaseId ===
@@ -836,6 +968,8 @@ export async function getWebsiteSections(
       content: section.content,
       sectionConfiguration: section.sectionConfiguration,
     }));
+
+  return selectedSections;
 }
 
 export async function getDraftSectionPreview(
@@ -911,7 +1045,7 @@ export async function getPreviewSections(pageId: number): Promise<SectionData[]>
     };
   }>(GET_PREVIEW_SECTIONS_QUERY, {});
 
-  return (data.sections?.nodes ?? [])
+  const selectedSections = (data.sections?.nodes ?? [])
     .filter(
       (section) =>
         section.sectionConfiguration?.sectionOwner?.node?.databaseId === pageId &&
@@ -930,4 +1064,6 @@ export async function getPreviewSections(pageId: number): Promise<SectionData[]>
       content: section.content,
       sectionConfiguration: section.sectionConfiguration,
     }));
+
+  return selectedSections;
 }

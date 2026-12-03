@@ -109,7 +109,7 @@ function toSectionContent(section: SectionData, type: string): SectionViewConten
     case "faq": return { type, heading, items: [] };
     case "cta": return { type, heading };
     case "contact": return { type, heading };
-    case "footer": return { type };
+    case "footer": return { type, brandName: heading };
     default: return null;
   }
 }

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getPage, getWebsiteNavigation, getWebsiteNavigationSection, getWebsiteSections } from "@/lib/wordpress";
+import { getPage, getWebsiteFooter, getWebsiteNavigation, getWebsiteNavigationSection, getWebsiteSections } from "@/lib/wordpress";
 import type { Tenant } from "@/lib/tenant";
 import PageRenderer from "@/components/pages/PageRenderer";
 import SiteTemplate from "@/components/site/SiteTemplate";
@@ -21,9 +21,10 @@ export default async function TenantSiteRenderer({
   }
 
   const homeSlug = getWordPressPageSlug(tenant.id, "home");
-  const [sections, navigation, homePage] = await Promise.all([
+  const [sections, navigation, footerConfig, homePage] = await Promise.all([
     getWebsiteSections(page.id),
     getWebsiteNavigation(tenant.id),
+    getWebsiteFooter(tenant.databaseId),
     homeSlug === page.slug
       ? Promise.resolve(page)
       : homeSlug
@@ -39,6 +40,7 @@ export default async function TenantSiteRenderer({
       tenant={tenant}
       navigationItems={navigation?.items ?? []}
       navigationConfig={navigationConfig}
+      footerConfig={footerConfig}
     >
       <PageRenderer page={page} sections={sections} theme={tenant.design} />
     </SiteTemplate>

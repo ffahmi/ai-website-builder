@@ -5,6 +5,7 @@ import PageRenderer from "@/components/pages/PageRenderer";
 import {
   getDraftPagePreview,
   getPage,
+  getWebsiteFooter,
   getPreviewSections,
   getWebsiteNavigation,
   getWebsiteNavigationSection,
@@ -35,9 +36,10 @@ export default async function DraftPagePreview({ params }: PreviewPageProps) {
 
   const homeSlug = getWordPressPageSlug(tenant.id, "home");
   const homePage = homeSlug ? await getPage(tenant.databaseId, homeSlug) : null;
-  const [sections, navigation] = await Promise.all([
+  const [sections, navigation, footerConfig] = await Promise.all([
     getPreviewSections(page.id),
     getWebsiteNavigation(tenant.id),
+    getWebsiteFooter(tenant.databaseId),
   ]);
   const navigationConfig = homePage
     ? await getWebsiteNavigationSection(homePage.id)
@@ -48,6 +50,7 @@ export default async function DraftPagePreview({ params }: PreviewPageProps) {
       tenant={tenant}
       navigationItems={navigation?.items ?? []}
       navigationConfig={navigationConfig}
+      footerConfig={footerConfig}
     >
       <div
         className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm font-medium text-amber-950"

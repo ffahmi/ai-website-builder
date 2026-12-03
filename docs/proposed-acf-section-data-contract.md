@@ -292,21 +292,28 @@ No form provider, submission endpoint, or storage behavior is proposed here; the
 
 **Navigation recommendation:** use native WordPress Menus for footer and social links. The live schema exposes menu hierarchy and item label, URL, target, order, and parent fields. Add ACF menu-slug references rather than copying menu items into repeater rows. Top-level items can act as group headings with child links; use a separate menu for social links. The ACF slug fields do not create or guarantee a menu.
 
-**PROPOSED Website Configuration fields:** all optional (`required: 0`), `show_in_graphql: 1`, no Section Type conditional logic, and empty defaults except the variant.
+**PROPOSED Website Configuration fields in the current local export:** all optional (`required: 0`), `show_in_graphql: 1`, and no Section Type conditional logic. The JSON is a proposed import; these fields are not confirmed in the live WordPress schema until imported and introspected.
 
-| ACF name | GraphQL name | ACF type | Proposed GraphQL return | Required / settings |
+| ACF name | GraphQL name | ACF type | GraphQL return | Settings |
 |---|---|---|---|---|
-| `footer_description` | `footerDescription` | Textarea | `String` expected | Optional; `new_lines: ""` |
-| `footer_menu_slug` | `footerMenuSlug` | Text | `String` expected | Optional slug of an existing WP Menu for footer navigation |
-| `footer_social_menu_slug` | `footerSocialMenuSlug` | Text | `String` expected | Optional slug of an existing WP Menu for social links |
+| `footer_variant` | `footerVariant` | Select | `[String]` expected | Single value; `contact_form`, `multi_column`, `compact`, `cta`; default `contact_form` |
+| `footer_logo` | `footerLogo` | Image | Image connection, following verified `navigationLogo` shape | Array return format; optional |
+| `footer_brand_name` | `footerBrandName` | Text | `String` expected | Optional; falls back to Website title |
+| `footer_contact_heading` | `footerContactHeading` | Text | `String` expected | Optional; default “Get in Touch” |
 | `footer_contact_email` | `footerContactEmail` | Email | `String` expected | Optional |
-| `footer_contact_phone` | `footerContactPhone` | Text | `String` expected | Optional; preserve display formatting |
-| `footer_contact_address` | `footerContactAddress` | Textarea | `String` expected | Optional; `new_lines: ""` |
-| `footer_copyright` | `footerCopyright` | Text | `String` expected | Optional; render supplied text only |
-| `footer_variant` | `footerVariant` | Select | `[String]` expected from verified Select shape | Optional; single value, return value; `multi_column`, `compact`, `cta`; default `multi_column` |
+| `footer_contact_phone` | `footerContactPhone` | Text | `String` expected | Optional; preserves display formatting |
+| `footer_contact_address` | `footerContactAddress` | Textarea | `String` expected | Optional; plain text |
+| `footer_social_links_text` | `footerSocialLinksText` | Textarea | `String` expected | Optional; one `Label | URL` per line; replaces repeater pending ACF PRO verification |
+| `footer_form_heading` | `footerFormHeading` | Text | `String` expected | Optional; defaults in frontend |
+| `footer_form_submit_label` | `footerFormSubmitLabel` | Text | `String` expected | Optional; defaults in frontend |
+| `footer_copyright` | `footerCopyright` | Text | `String` expected | Optional |
+| `footer_privacy_label` | `footerPrivacyLabel` | Text | `String` expected | Optional |
+| `footer_privacy_url` | `footerPrivacyUrl` | URL | `String` expected | Optional; rendered only with a safe URL |
+| `footer_terms_label` | `footerTermsLabel` | Text | `String` expected | Optional |
+| `footer_terms_url` | `footerTermsUrl` | URL | `String` expected | Optional; rendered only with a safe URL |
 | `footer_cta_heading` | `footerCtaHeading` | Text | `String` expected | Optional; used by `cta` variant |
-| `footer_cta_description` | `footerCtaDescription` | Textarea | `String` expected | Optional; `new_lines: ""`; used by `cta` variant |
-| `footer_cta_button_text` | `footerCtaButtonText` | Text | `String` expected | Optional; render action only when text and URL both exist |
+| `footer_cta_description` | `footerCtaDescription` | Textarea | `String` expected | Optional; plain text |
+| `footer_cta_button_text` | `footerCtaButtonText` | Text | `String` expected | Optional; action requires both text and URL |
 | `footer_cta_button_url` | `footerCtaButtonUrl` | URL | `String` expected | Optional; used by `cta` variant |
 
 **Alternative only if menu grouping is insufficient — PROPOSED, ACF PRO required:** an ACF repeater `footer_navigation_groups` (`footerNavigationGroups`) with `group_title` (`groupTitle`) and nested repeater `navigation_links` (`navigationLinks`), containing `link_label` (`linkLabel`) and `link_url` (`linkUrl`). Expected shape: a list of generated group objects, each with a list of generated link objects. Exact object names and nested repeater output are **UNKNOWN until configured and introspected**. Do not use this alongside equivalent WP Menu references without a documented need. A `footer_social_links` repeater is another ACF PRO-dependent fallback only if native menus are insufficient.
@@ -340,6 +347,10 @@ query FooterMenu($slug: String!) {
 This selection matches the live schema and existing navigation query. It does not imply that a Footer menu currently exists or that proposed `footerMenuSlug` fields are already queryable.
 
 **VERIFIED — OneMCP menu inventory:** `list_menus` returned an empty `items` array during this audit. Therefore, native menus are a compatible and non-duplicative data model, but footer and social links cannot render from WordPress until the corresponding menus are created and populated.
+
+**Implementation update — PROPOSED until imported:** the local `acf-export-2026-12-02.json` now adds Website-level footer fields to the existing `Website Configuration` group for the contact-form footer design. The fields are optional and GraphQL-exposed. `footer_social_links_text` is a textarea with one `Label | URL` entry per line because the installed ACF setup has not verified Repeater support. The footer form is presentation-only: its controls remain disabled until a form provider and submission endpoint are configured.
+
+The Next.js integration queries these fields separately from the existing tenant query. Until the updated JSON is imported and the field names appear in the live WPGraphQL schema, the optional request safely returns no footer and the previous page rendering continues. The implementation does not claim that the fields have been imported or live-verified.
 
 ### Proposed TypeScript contracts — documentation only
 
@@ -413,14 +424,21 @@ interface CTASectionContent {
 }
 
 interface WebsiteFooterGraphQLData {
-  footerDescription: string | null;
-  footerMenuSlug: string | null;
-  footerSocialMenuSlug: string | null;
+  footerLogo: ACFImageEdge | null;
+  footerBrandName: string | null;
+  footerContactHeading: string | null;
   footerContactEmail: string | null;
   footerContactPhone: string | null;
   footerContactAddress: string | null;
+  footerSocialLinksText: string | null;
+  footerFormHeading: string | null;
+  footerFormSubmitLabel: string | null;
   footerCopyright: string | null;
   footerVariant: readonly string[] | null;
+  footerPrivacyLabel: string | null;
+  footerPrivacyUrl: string | null;
+  footerTermsLabel: string | null;
+  footerTermsUrl: string | null;
   footerCtaHeading: string | null;
   footerCtaDescription: string | null;
   footerCtaButtonText: string | null;
@@ -430,11 +448,8 @@ interface WebsiteFooterGraphQLData {
 interface WebsiteFooterContent {
   type: "footer";
   brandName: string;
-  description: string | null;
-  navigationGroups: readonly {
-    title: string;
-    links: readonly { label: string; href: string }[];
-  }[];
+  logo: { src: string; alt: string } | null;
+  contactHeading: string | null;
   contactItems: readonly {
     label: string;
     value: string;
@@ -442,10 +457,13 @@ interface WebsiteFooterContent {
   }[];
   socialLinks: readonly { label: string; href: string }[];
   copyright: string | null;
+  formHeading: string | null;
+  formSubmitLabel: string | null;
+  legalLinks: readonly { label: string; href: string }[];
   ctaHeading: string | null;
   ctaDescription: string | null;
   action: { label: string; href: string } | null;
-  variant: "multi_column" | "compact" | "cta";
+  variant: "contact_form" | "multi_column" | "compact" | "cta";
 }
 ```
 
@@ -472,9 +490,11 @@ function normalizeCTAVariant(value: readonly string[] | null): CTASectionContent
 
 function normalizeFooterVariant(value: readonly string[] | null): WebsiteFooterContent["variant"] {
   switch (value?.[0]) {
+    case "contact_form": return "contact_form";
     case "compact": return "compact";
     case "cta": return "cta";
-    default: return "multi_column";
+    case "multi_column": return "multi_column";
+    default: return "contact_form";
   }
 }
 
@@ -490,7 +510,7 @@ function toImage(edge: ACFImageEdge): { src: string; alt: string } | null {
 }
 ```
 
-Resolve footer menu slugs using the verified `menus` query and convert top-level items plus children into groups; do not render unresolved slugs as raw links. Drop repeater rows that lack a Service Title when adapting them to the component model. Use the WordPress Website title as `brandName`. Convert contact email and phone to `mailto:` and `tel:` links only when values exist; display address as supplied text. These functions are design proposals, not current application code.
+Footer social links in the current proposal use the line-based `Label | URL` textarea format; the application drops entries whose URL is not safe. Contact email and phone become `mailto:` and `tel:` links, and address is rendered as supplied text. The Website title is the fallback for an unset brand name. Native menu groups remain an optional future extension if the footer requires them.
 
 ### Component boundary — PROVISIONAL view props vs VERIFIED WordPress data
 
@@ -498,7 +518,7 @@ Resolve footer menu slugs using the verified `menus` query and convert top-level
 
 **VERIFIED — adapter behavior:** `SectionRenderer` maps only verified Hero fields into Hero view props. For the other nine types it uses the actual WordPress section title as a heading and supplies empty item collections; it does not invent content or add unconfigured GraphQL selections. Components omit empty collections and unavailable optional content. After ACF fields are approved and configured, extend the query/type/adapter boundary using the verified response.
 
-**Known presentation limitations:** React presentation components now exist and are registered for all ten section types. Only Hero has configured ACF-specific fields and a populated GraphQL adapter. Services and CTA have no configured ACF fields or populated adapter; their proposed fields below are not queryable today. Footer currently has no Website-level ACF fields, and the Footer component renders only when data is supplied. About body text is rendered as escaped text; rich HTML formatting needs a safe, approved renderer before enabling a WYSIWYG field. Contact form UI is disabled and has no submission behavior.
+**Known presentation limitations:** React presentation components now exist and are registered for all ten section types. Only Hero has live-configured Section ACF fields. Services and CTA have no configured ACF fields or populated adapter. Website-level Footer fields are present in the updated local JSON export and consumed by a separate optional GraphQL query, but they are not live-verified until the export is imported. The Footer form is a disabled visual preview with no submission behavior. About body text is rendered as escaped text; rich HTML formatting needs a safe, approved renderer before enabling a WYSIWYG field.
 
 ## UNKNOWN / follow-up checks
 

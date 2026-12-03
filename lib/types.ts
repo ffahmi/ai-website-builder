@@ -72,6 +72,22 @@ export type SiteNavigationConfig = {
   secondaryAction: { label: string; href: string } | null;
 };
 
+export type WebsiteFooterData = {
+  variant: "contact_form" | "multi_column" | "compact" | "cta";
+  brandName: string | null;
+  logo: { src: string; alt: string } | null;
+  contactHeading: string | null;
+  contactItems: { label: string; value: string; href?: string | null }[];
+  socialLinks: { label: string; href: string }[];
+  formHeading: string | null;
+  formSubmitLabel: string | null;
+  ctaHeading: string | null;
+  ctaDescription: string | null;
+  action: { label: string; href: string } | null;
+  legalLinks: { label: string; href: string }[];
+  copyright: string | null;
+};
+
 export type DraftSectionPreviewData = {
   id: number;
   title: string;

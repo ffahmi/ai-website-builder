@@ -135,7 +135,11 @@ export type SectionViewContent =
       action?: SectionAction | null;
       ctaHeading?: string | null;
       ctaDescription?: string | null;
-      variant?: "multi_column" | "compact" | "cta" | null;
+      variant?: "contact_form" | "multi_column" | "compact" | "cta" | null;
+      contactHeading?: string | null;
+      formHeading?: string | null;
+      formSubmitLabel?: string | null;
+      legalLinks?: SectionAction[];
     };
 
 export type SectionComponentProps = {
